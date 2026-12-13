@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap');
+:root{--red:#e50914;--red-hi:#ff2430;--surface:#141414;--line:#333;--muted:#b3b3b3;--poster-w:170px}
+.stApp{background:#000;color:#fff}
+.stApp h1,.stApp h2,.stApp h3{font-family:Archivo,Arial,sans-serif;font-stretch:80%;font-weight:850;letter-spacing:-.01em}
+section[data-testid="stSidebar"]{background:#0a0a0a;border-right:1px solid var(--line)}
+div[data-testid="stMetric"]{background:var(--surface);border-radius:6px;padding:16px;border-left:3px solid var(--red)}
+
+/* ===== 1. Tombol: hover, active, disabled, loading ===== */
+.stButton button,.stLinkButton a{min-height:44px;border-radius:4px;border:1px solid #777;background:#1f1f1f;color:#fff;font-weight:700;
+  transition:background .18s,transform .18s,box-shadow .18s}
+.stButton button:hover,.stLinkButton a:hover{background:#333;color:#fff;border-color:#fff;transform:translateY(-2px) scale(1.02);box-shadow:0 8px 20px #000}
+.stButton button[kind="primary"]{background:var(--red);border-color:var(--red)}
+.stButton button[kind="primary"]:hover{background:var(--red-hi);border-color:var(--red-hi);box-shadow:0 8px 24px #e5091466}
+.stButton button:active,.stLinkButton a:active{transform:translateY(0) scale(.97);box-shadow:none}
+.stButton button:focus-visible,.stLinkButton a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.stButton button span[data-testid="stIconMaterial"]{transition:transform .2s}
+.stButton button:hover:not(:disabled) span[data-testid="stIconMaterial"]{transform:translateX(3px)}
+.stButton button:disabled{background:#2a2a2a;border-color:#444;color:#aaa;cursor:not-allowed;transform:none;box-shadow:none}
+.st-key-cm_loading button::before{content:"";width:16px;height:16px;margin-right:8px;border:2px solid #777;border-top-color:#fff;border-radius:50%;animation:cm-spin .7s linear infinite}
+@keyframes cm-spin{to{transform:rotate(360deg)}}
+
+/* ===== 2. Kartu poster: baris horizontal dan grid ===== */
+.cm-row{display:flex;gap:12px;overflow-x:auto;padding:22px 16px;scroll-snap-type:x proximity}
+.cm-row .cm-card{flex:0 0 var(--poster-w);scroll-snap-align:start}
+.cm-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(var(--poster-w),1fr));padding:18px 8px}
+.cm-card{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--surface);
+  transition:transform .25s,box-shadow .25s}   /* hanya transform: tetangga tidak bergeser */
+.cm-poster{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;
+  background:linear-gradient(160deg,hsl(var(--hue) 65% 34%),#080808 78%)}
+.cm-poster b{font:850 1.35rem/1.05 Archivo,Arial,sans-serif;font-stretch:75%;color:#fff;overflow-wrap:anywhere}
+.cm-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;
+  background:linear-gradient(transparent,#000d 35%,#000);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;font-size:.8rem;color:var(--muted)}
+.cm-info strong{color:#fff;font-size:.95rem;line-height:1.2}
+.cm-info em{color:#fff;font-style:normal;font-weight:700}
+.stApp .cm-info a{background:#fff;color:#000;border-radius:4px;padding:8px;text-align:center;font-weight:700;text-decoration:none}
+.cm-card:hover,.cm-card:focus-within{transform:scale(1.08);z-index:5;box-shadow:0 16px 36px #000,0 0 0 1px #777}
+.cm-card:hover .cm-info,.cm-card:focus-within .cm-info{opacity:1;visibility:visible}
+
+/* ===== 3. Skeleton shimmer (ukuran = .cm-card) ===== */
+.cm-skel{background:linear-gradient(100deg,#161616 30%,#2e2e2e 50%,#161616 70%);background-size:200% 100%;animation:cm-shimmer 1.4s linear infinite}
+@keyframes cm-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+
+@media (max-width:640px){:root{--poster-w:135px}.cm-poster b{font-size:1.1rem}.cm-info{font-size:.72rem}}
+@media (prefers-reduced-motion:reduce){.cm-card,.stButton button,.cm-skel{transition:none;animation:none}}
