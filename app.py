@@ -230,4 +230,5 @@ elif page=="About":
 
     **Dataset:** MovieLens 100K — 943 users, 1,682 movies, 100,000 ratings.
     """)
+    st.caption("Poster: TMDB (themoviedb.org). This product uses the TMDB API but is not endorsed or certified by TMDB.")
     st.caption("Academic Machine Learning Project • CineMatch")

@@ -1,6 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..900&display=swap');
 :root{--red:#e50914;--red-hi:#ff2430;--surface:#141414;--line:#333;--muted:#b3b3b3;--poster-w:170px}
-.stApp{background:#000;color:#fff}
+/* ===== Latar: cahaya mengikuti kursor + gerak pelan saat diam ===== */
+@property --mx{syntax:"<length>";inherits:true;initial-value:600px}
+@property --my{syntax:"<length>";inherits:true;initial-value:200px}
+:root{transition:--mx .35s ease-out,--my .35s ease-out}
+.stApp{color:#fff;isolation:isolate;background:radial-gradient(420px circle at var(--mx) var(--my),#e5091455,transparent 70%),#000}
+.stApp::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle at 20% 30%,#7a030c55,transparent 35%),radial-gradient(circle at 80% 70%,#3d0a4a55,transparent 35%);
+  animation:cm-drift 18s ease-in-out infinite alternate}
+@keyframes cm-drift{to{transform:translate(8%,-6%) scale(1.15)}}
+header[data-testid="stHeader"]{background:transparent}
 .stApp h1,.stApp h2,.stApp h3{font-family:Archivo,Arial,sans-serif;font-stretch:80%;font-weight:850;letter-spacing:-.01em}
 section[data-testid="stSidebar"]{background:#0a0a0a;border-right:1px solid var(--line)}
 div[data-testid="stMetric"]{background:var(--surface);border-radius:6px;padding:16px;border-left:3px solid var(--red)}
@@ -28,6 +37,7 @@ div[data-testid="stMetric"]{background:var(--surface);border-radius:6px;padding:
 .cm-poster{position:absolute;inset:0;display:flex;align-items:flex-end;padding:12px;
   background:linear-gradient(160deg,hsl(var(--hue) 65% 34%),#080808 78%)}
 .cm-poster b{font:850 1.35rem/1.05 Archivo,Arial,sans-serif;font-stretch:75%;color:#fff;overflow-wrap:anywhere}
+.cm-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cm-info{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;
   background:linear-gradient(transparent,#000d 35%,#000);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;font-size:.8rem;color:var(--muted)}
 .cm-info strong{color:#fff;font-size:.95rem;line-height:1.2}
@@ -41,4 +51,6 @@ div[data-testid="stMetric"]{background:var(--surface);border-radius:6px;padding:
 @keyframes cm-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 
 @media (max-width:640px){:root{--poster-w:135px}.cm-poster b{font-size:1.1rem}.cm-info{font-size:.72rem}}
-@media (prefers-reduced-motion:reduce){.cm-card,.stButton button,.cm-skel{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){:root,.cm-card,.stButton button,.cm-skel,.stApp::before{transition:none;animation:none}}
+/* teks tetap terbaca walau perangkat pengunjung memakai mode terang */
+.stApp p,.stApp label,section[data-testid="stSidebar"] h1,div[data-testid="stMetricValue"]{color:#fff}
