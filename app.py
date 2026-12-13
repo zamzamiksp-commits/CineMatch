@@ -12,22 +12,14 @@ if BASE not in sys.path:
 
 from src.runtime_models import (
     load_data, load_cf_models, train_or_load_svd, svd_predict,
-    weighted_popularity, evaluate_all
+    weighted_popularity
 )
+from ui.components import load_theme, cards, skeleton, trailer_url
 
 st.set_page_config(page_title="CineMatch | Movie Recommender", page_icon="🎬",
-                   layout="wide", initial_sidebar_state="expanded")
+                   layout="wide", initial_sidebar_state="auto")
 
-st.markdown("""
-<style>
-.stApp {background: radial-gradient(circle at top left,#25203b 0,#11111b 42%,#0d0d14 100%); color:#f4f2fa;}
-section[data-testid="stSidebar"] {background:#171522; border-right:1px solid #39324d;}
-h1,h2,h3 {color:#f7f4ff;}
-div[data-testid="stMetric"] {background:#211d30; border:1px solid #39324d; padding:16px; border-radius:14px;}
-.movie-card {background:#211d30; border:1px solid #39324d; padding:14px 18px; border-radius:14px; margin:8px 0;}
-.small-muted {color:#aaa3bb;font-size:0.88rem;}
-</style>
-""", unsafe_allow_html=True)
+load_theme()
 
 @st.cache_data
 def get_data():
@@ -40,8 +32,12 @@ def get_models():
     svd_model = train_or_load_svd(matrix)
     return user_model, item_model, svd_model
 
+boot = st.empty()
+with boot.container():
+    skeleton(8)
 matrix,user_ids,item_ids,movies,train,val,test = get_data()
 user_model,item_model,svd_model = get_models()
+boot.empty()
 movie_by_id = movies.set_index("item_id")
 id_to_idx = {int(item):i for i,item in enumerate(item_ids)}
 idx_to_id = np.asarray(item_ids)
@@ -50,26 +46,46 @@ popularity = weighted_popularity(train,movies)
 st.sidebar.markdown("# 🎬 CineMatch")
 st.sidebar.caption("Personalized Movie Recommendation")
 page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
-    "Model Comparison","Cold Start","Movie Explorer","About"])
+    "Model Comparison","Cold Start","Movie Explorer","Daftar Saya","About"])
 st.sidebar.markdown("---")
 st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 
-def movie_table(recs):
-    if recs.empty:
-        st.warning("Belum ada rekomendasi yang memenuhi syarat untuk pengguna ini.")
-        return
-    out=recs.copy()
-    out["item_id"]=idx_to_id[out["item_idx"].astype(int)]
-    out=out.merge(movies[["item_id","title","genres"]],on="item_id",how="left")
-    out=out.rename(columns={"prediksi":"Predicted rating","title":"Movie","genres":"Genres"})
-    cols=["Movie","Genres","Predicted rating"]
-    if "jumlah_tetangga" in out: cols += ["jumlah_tetangga"]
-    if "jumlah_rating" in out: cols += ["jumlah_rating"]
-    st.dataframe(out[cols].round(3),use_container_width=True,hide_index=True)
+st.session_state.setdefault("my_list", [])   # item_id, berlaku selama sesi
+
+def films_from(recs):
+    """Mengubah tabel rekomendasi model menjadi data kartu."""
+    films=[]
+    for r in recs.itertuples():
+        m=movie_by_id.loc[int(idx_to_id[int(r.item_idx)])]
+        films.append({"title":m.title,"genres":m.genres,"note":f"Prediksi {r.prediksi:.1f} / 5"})
+    return films
+
+def popular_films(n):
+    return [{"title":r.title,"genres":r.genres,"note":f"Rata-rata {r.mean:.1f} / 5"}
+            for r in popularity.head(n).itertuples()]
+
+def reasons(algorithm,u,item):
+    """Alasan rekomendasi sesuai algoritma."""
+    title=lambda i: movie_by_id.loc[int(idx_to_id[int(i)]),"title"]
+    if algorithm=="User-Based CF":
+        a=user_model.explain(u,item)
+        if a.empty: return "Belum ada pengguna serupa untuk film ini."
+        return f"{len(a)} pengguna berselera mirip memberi rata-rata {a.rating.mean():.1f} / 5."
+    if algorithm=="Item-Based CF":
+        a=item_model.explain(u,item,top=3)
+        return "Mirip dengan yang pernah Anda nilai: "+", ".join(f"{title(r.item_idx)} ({r.rating:.0f}/5)" for r in a.itertuples())
+    rated=np.flatnonzero(np.isfinite(matrix[u])); q=svd_model["item_factors"]
+    sim=q[rated]@q[item]/(np.linalg.norm(q[rated],axis=1)*np.linalg.norm(q[item])+1e-9)
+    return "Terdekat di ruang faktor laten: "+", ".join(title(i) for i in rated[np.argsort(-sim)[:3]])
+
+def add_to_list(item_id):
+    st.session_state.my_list.append(item_id)
 
 if page=="Dashboard":
-    st.title("🎬 CineMatch")
-    st.subheader("Discover movies that match your taste.")
+    st.title("CineMatch")
+    st.subheader("Temukan film yang cocok dengan selera Anda.")
+    st.markdown("### Sedang populer")
+    cards(popular_films(12))
     c1,c2,c3,c4=st.columns(4)
     c1.metric("Users",f"{len(user_ids):,}")
     c2.metric("Movies",f"{len(item_ids):,}")
@@ -79,8 +95,8 @@ if page=="Dashboard":
     with left:
         st.markdown("### Rating Distribution")
         fig=px.histogram(train,x="rating",color="rating",title="Training ratings",
-                         template="plotly_dark",color_discrete_sequence=px.colors.sequential.Purples)
-        st.plotly_chart(fig,use_container_width=True)
+                         template="plotly_dark",color_discrete_sequence=["#e50914"]*5)
+        st.plotly_chart(fig,width="stretch")
     with right:
         st.markdown("### Dataset Overview")
         st.write("MovieLens 100K")
@@ -89,12 +105,6 @@ if page=="Dashboard":
         st.write(f"- Testing: **{len(test):,}**")
         st.write("- Split: chronological per user")
         st.write("- Relevance threshold: rating ≥ 4")
-    st.markdown("### Popular movies")
-    st.dataframe(popularity.head(10)[["title","genres","count","mean","score"]]
-                 .rename(columns={"title":"Movie","genres":"Genres","count":"Ratings",
-                                  "mean":"Average rating","score":"Weighted score"})
-                 .round(3),use_container_width=True,hide_index=True)
-
 elif page=="Movie Recommendation":
     st.title("Personalized Movie Recommendation")
     st.write("Pilih pengguna dan algoritma untuk melihat film yang belum pernah diberi rating.")
@@ -103,20 +113,45 @@ elif page=="Movie Recommendation":
     with c2: algorithm=st.selectbox("Algorithm",["User-Based CF","Item-Based CF","Matrix Factorization (SVD)"])
     with c3: k=st.selectbox("Top-K",[5,10,20],index=1)
     u=int(np.where(user_ids==user_id)[0][0])
-    if algorithm=="User-Based CF":
-        rec=user_model.recommend(u,n=k,min_neighbors=5)
-    elif algorithm=="Item-Based CF":
-        rec=item_model.recommend(u,n=k,min_neighbors=5)
-    else:
-        raw=svd_predict(svd_model,u)
-        seen=np.isfinite(matrix[u])
-        candidates=np.flatnonzero(~seen & (svd_model["item_count"]>=5))
-        selected=candidates[np.argsort(-raw[candidates],kind="stable")[:k]]
-        rec=pd.DataFrame({"item_idx":selected,"prediksi":raw[selected],
-                          "jumlah_rating":svd_model["item_count"][selected]})
-    st.caption(f"Rekomendasi untuk User ID {user_id} menggunakan {algorithm}.")
-    movie_table(rec)
-    st.info("Predicted rating adalah estimasi model, bukan rating aktual atau jaminan pengguna akan menyukai film.")
+    slot=st.empty()
+    clicked=slot.button("Cari Jodoh Film",icon=":material/arrow_forward:",type="primary",key="cm_match")
+    area=st.empty()
+    choice=(user_id,algorithm,k)
+    if clicked:
+        slot.button("Mencari film…",disabled=True,key="cm_loading")
+        with area.container():
+            skeleton(k,"grid")
+        if algorithm=="User-Based CF":
+            rec=user_model.recommend(u,n=k,min_neighbors=5)
+        elif algorithm=="Item-Based CF":
+            rec=item_model.recommend(u,n=k,min_neighbors=5)
+        else:
+            raw=svd_predict(svd_model,u)
+            candidates=np.flatnonzero(~np.isfinite(matrix[u]) & (svd_model["item_count"]>=5))
+            selected=candidates[np.argsort(-raw[candidates],kind="stable")[:k]]
+            rec=pd.DataFrame({"item_idx":selected,"prediksi":raw[selected]})
+        st.session_state.result=(choice,rec)
+        slot.button("Cari Jodoh Film",icon=":material/arrow_forward:",type="primary",key="cm_match_again")
+    saved=st.session_state.get("result")
+    if saved and saved[0]==choice:
+        rec=saved[1]
+        if rec.empty:
+            area.warning("Belum ada rekomendasi untuk pengguna ini. Coba algoritma lain.")
+        else:
+            with area.container():
+                cards(films_from(rec),"grid")
+            st.markdown("### Detail film")
+            item=st.selectbox("Pilih film",rec.item_idx.astype(int).tolist(),
+                              format_func=lambda i: movie_by_id.loc[int(idx_to_id[i]),"title"])
+            item_id=int(idx_to_id[item]); film=movie_by_id.loc[item_id]
+            score=float(rec.loc[rec.item_idx==item,"prediksi"].iloc[0])
+            st.write(f"**Genre:** {str(film.genres).replace('|', ', ')}. **Prediksi rating:** {score:.2f} / 5")
+            st.write(reasons(algorithm,u,item))
+            a,b=st.columns(2)
+            a.link_button("Cari trailer",trailer_url(film.title),icon=":material/play_arrow:",width="stretch")
+            added=item_id in st.session_state.my_list
+            b.button("Sudah di Daftar Saya" if added else "Daftar Saya",icon=":material/check:" if added else ":material/add:",
+                     disabled=added,on_click=add_to_list,args=(item_id,),width="stretch")
 
 elif page=="Model Comparison":
     st.title("Model Evaluation & Comparison")
@@ -124,11 +159,11 @@ elif page=="Model Comparison":
     if os.path.exists(path):
         scores=pd.read_csv(path)
         st.caption("Evaluasi offline pada test set yang tidak digunakan untuk training atau tuning.")
-        st.dataframe(scores.round(4),use_container_width=True,hide_index=True)
+        st.dataframe(scores.round(4),width="stretch",hide_index=True)
         metric=st.selectbox("Visualize metric",["RMSE","Precision@10","Recall@10"])
         fig=px.bar(scores,x="Model",y=metric,color="Model",title=f"Model comparison — {metric}",
                    template="plotly_dark",text_auto=".4f")
-        st.plotly_chart(fig,use_container_width=True)
+        st.plotly_chart(fig,width="stretch")
         st.markdown("**Interpretasi:** RMSE lebih rendah lebih baik; Precision@10 dan Recall@10 lebih tinggi lebih baik.")
     else:
         st.warning("File evaluasi belum tersedia. Jalankan `python -m src.train_and_evaluate` dari folder CineMatch.")
@@ -152,17 +187,13 @@ elif page=="Cold Start":
         else:
             rec=item_model.recommend_new_user(ratings,n=k,min_neighbors=1)
             if rec.empty:
-                st.info("Belum cukup kemiripan. Menampilkan fallback popularitas.")
-                st.dataframe(popularity.head(k)[["title","genres","score","count"]]
-                             .rename(columns={"title":"Movie","genres":"Genres","score":"Weighted score","count":"Ratings"}),
-                             use_container_width=True,hide_index=True)
+                st.info("Belum cukup kemiripan. Menampilkan film populer.")
+                cards(popular_films(k),"grid")
             else:
-                st.markdown("### Recommended for your taste")
-                movie_table(rec)
-    st.markdown("### Popularity fallback")
-    st.dataframe(popularity.head(5)[["title","genres","score","count"]]
-                 .rename(columns={"title":"Movie","genres":"Genres","score":"Weighted score","count":"Ratings"}),
-                 use_container_width=True,hide_index=True)
+                st.markdown("### Sesuai selera Anda")
+                cards(films_from(rec),"grid")
+    st.markdown("### Film populer")
+    cards(popular_films(10))
 
 elif page=="Movie Explorer":
     st.title("Movie Explorer")
@@ -172,8 +203,16 @@ elif page=="Movie Explorer":
     found=movies[movies.title.str.contains(query,case=False,na=False)] if query else movies.copy()
     if genre!="All": found=found[found.genres.fillna("").str.contains(genre,regex=False)]
     st.caption(f"{len(found):,} movies found")
-    st.dataframe(found[["item_id","title","genres","release_date"]].head(200),
-                 use_container_width=True,hide_index=True)
+    cards(found.head(48)[["title","genres"]].to_dict("records"),"grid")
+    if len(found)>48: st.caption("Menampilkan 48 film pertama. Persempit pencarian untuk melihat yang lain.")
+
+elif page=="Daftar Saya":
+    st.title("Daftar Saya")
+    if st.session_state.my_list:
+        cards(movie_by_id.loc[st.session_state.my_list][["title","genres"]].to_dict("records"),"grid")
+        st.button("Kosongkan daftar",icon=":material/delete:",on_click=st.session_state.my_list.clear)
+    else:
+        st.info("Daftar masih kosong. Tambahkan film dari halaman Movie Recommendation.")
 
 elif page=="About":
     st.title("About CineMatch")
