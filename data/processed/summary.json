@@ -1,0 +1,25 @@
+{
+  "n_users": 943,
+  "n_items": 1682,
+  "n_ratings": 100000,
+  "n_train": 70771,
+  "n_val": 9596,
+  "n_test": 19633,
+  "sparsity": 0.937,
+  "film_tanpa_rating_train": 107,
+  "rating_test_pada_film_cold": 119,
+  "user_tanpa_film_relevan_di_test": 39,
+  "kualitas_data": {
+    "missing_rating": 0,
+    "duplikat_baris": 0,
+    "duplikat_user_film": 0,
+    "rating_di_luar_1_5": 0,
+    "film_tidak_dikenal": 0,
+    "judul_kembar": 18,
+    "missing_info_film": {
+      "release_date": 1,
+      "video_release_date": 1682,
+      "imdb_url": 3
+    }
+  }
+}
