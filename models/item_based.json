@@ -1,0 +1,115 @@
+{
+  "k": 20,
+  "shrinkage": 0,
+  "metric": "adjusted",
+  "tuning": [
+    {
+      "metric": "cosine",
+      "shrinkage": 0,
+      "k": 20,
+      "rmse_val": 1.0402582798891193
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 0,
+      "k": 40,
+      "rmse_val": 1.0514015236736056
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 0,
+      "k": 60,
+      "rmse_val": 1.0565023553876638
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 10,
+      "k": 20,
+      "rmse_val": 1.0837672677076413
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 10,
+      "k": 40,
+      "rmse_val": 1.0856866258619184
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 10,
+      "k": 60,
+      "rmse_val": 1.0841678848892535
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 50,
+      "k": 20,
+      "rmse_val": 1.1051104017038067
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 50,
+      "k": 40,
+      "rmse_val": 1.0987276186938724
+    },
+    {
+      "metric": "cosine",
+      "shrinkage": 50,
+      "k": 60,
+      "rmse_val": 1.0940965019607674
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 0,
+      "k": 20,
+      "rmse_val": 0.9926093785776872
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 0,
+      "k": 40,
+      "rmse_val": 0.9945070443870792
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 0,
+      "k": 60,
+      "rmse_val": 0.9966584222012528
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 10,
+      "k": 20,
+      "rmse_val": 1.0015600980276766
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 10,
+      "k": 40,
+      "rmse_val": 1.0011714143392896
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 10,
+      "k": 60,
+      "rmse_val": 1.0018134851894755
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 50,
+      "k": 20,
+      "rmse_val": 1.0081589336574324
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 50,
+      "k": 40,
+      "rmse_val": 1.0063026348710449
+    },
+    {
+      "metric": "adjusted",
+      "shrinkage": 50,
+      "k": 60,
+      "rmse_val": 1.006207323234992
+    }
+  ]
+}

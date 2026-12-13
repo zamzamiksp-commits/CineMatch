@@ -1,0 +1,5 @@
+{
+  "method": "sklearn TruncatedSVD",
+  "n_components": 50,
+  "random_state": 42
+}
