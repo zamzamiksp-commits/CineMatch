@@ -1,0 +1,5 @@
+Duration: 12s
+Command exited with code 0.
+
+Command output:
+Cloning into 'C:\Users\User\.gemini\antigravity\scratch\CineMatch'...
