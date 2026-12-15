@@ -183,6 +183,37 @@ st.sidebar.markdown("# 🎬 CineMatch")
 st.sidebar.caption("Personalized Movie Recommendation")
 page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
  "Model Comparison","Cold Start","Movie Explorer","Mood Picker","Daftar Saya","About"])
+st.sidebar.markdown("# 🎬 CineMatch")
+st.sidebar.caption("Personalized Movie Recommendation")
+page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
+ "Model Comparison","Cold Start","Movie Explorer","Mood Picker","Daftar Saya","About"])
+
+# ===== Transisi halaman: animasi diputar ulang tiap pindah menu =====
+if st.session_state.get("_last_page") != page:
+    st.session_state["_last_page"] = page
+    st.session_state["_anim_flip"] = not st.session_state.get("_anim_flip", False)
+_anim = "cm-in-a" if st.session_state.get("_anim_flip") else "cm-in-b"
+_PAGE_ANIM_CSS = """
+<style>
+@keyframes cm-in-a { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes cm-in-b { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > * {
+    animation: ANIM .7s cubic-bezier(.22, 1, .36, 1) backwards;
+}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(2) { animation-delay: .06s; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(3) { animation-delay: .12s; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(4) { animation-delay: .18s; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(5) { animation-delay: .24s; }
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > *:nth-child(n+6) { animation-delay: .3s; }
+@media (prefers-reduced-motion: reduce) {
+    [data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] > * { animation: none; }
+}
+</style>
+"""
+st.markdown(_PAGE_ANIM_CSS.replace("ANIM", _anim), unsafe_allow_html=True)
+
+st.sidebar.markdown("---")
+st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 st.sidebar.markdown("---")
 st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 
