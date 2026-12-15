@@ -183,10 +183,6 @@ st.sidebar.markdown("# 🎬 CineMatch")
 st.sidebar.caption("Personalized Movie Recommendation")
 page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
  "Model Comparison","Cold Start","Movie Explorer","Mood Picker","Daftar Saya","About"])
-st.sidebar.markdown("# 🎬 CineMatch")
-st.sidebar.caption("Personalized Movie Recommendation")
-page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
- "Model Comparison","Cold Start","Movie Explorer","Mood Picker","Daftar Saya","About"])
 
 # ===== Transisi halaman: animasi diputar ulang tiap pindah menu =====
 if st.session_state.get("_last_page") != page:
@@ -212,8 +208,6 @@ _PAGE_ANIM_CSS = """
 """
 st.markdown(_PAGE_ANIM_CSS.replace("ANIM", _anim), unsafe_allow_html=True)
 
-st.sidebar.markdown("---")
-st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 st.sidebar.markdown("---")
 st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 
