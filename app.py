@@ -353,15 +353,15 @@ elif page=="Daftar Saya":
 elif page=="Mood Picker":
     st.title("Mood Picker")
     st.write("Lagi mood apa malam ini? Pilih satu, CineMatch carikan filmnya.")
-   MOODS = {
-    "Ingin ketawa": ["Comedy"],
-    "Ingin tegang": ["Thriller", "Horror"],
-    "Lagi romantis": ["Romance"],
-    "Ingin petualangan": ["Adventure", "Sci-Fi", "Fantasy"],
-    "Ingin berpikir": ["Mystery", "Crime", "Drama"],
-    "Santai dan hangat": ["Musical", "Animation", "Children's"],
-}
-st.markdown("""
+    MOODS = {
+        "Ingin ketawa": ["Comedy"],
+        "Ingin tegang": ["Thriller", "Horror"],
+        "Lagi romantis": ["Romance"],
+        "Ingin petualangan": ["Adventure", "Sci-Fi", "Fantasy"],
+        "Ingin berpikir": ["Mystery", "Crime", "Drama"],
+        "Santai dan hangat": ["Musical", "Animation", "Children's"],
+    }
+    MOOD_CSS = """
 <style>
 .st-key-mood_pick div[role="radiogroup"] { gap: 10px; flex-wrap: wrap; }
 .st-key-mood_pick label[data-baseweb="radio"] {
@@ -383,9 +383,10 @@ st.markdown("""
     background: #e50914; border-color: #e50914; box-shadow: 0 6px 20px rgba(229,9,20,.45);
 }
 </style>
-""", unsafe_allow_html=True)
-mood = st.radio("Mood", list(MOODS), horizontal=True,
-                label_visibility="collapsed", key="mood_pick")
+"""
+    st.markdown(MOOD_CSS, unsafe_allow_html=True)
+    mood = st.radio("Mood", list(MOODS), horizontal=True,
+                    label_visibility="collapsed", key="mood_pick")
     wanted = MOODS[mood]
     pool = popularity[popularity.genres.fillna("").apply(
         lambda g: any(x in g.split("|") for x in wanted))]
