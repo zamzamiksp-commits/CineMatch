@@ -13,6 +13,7 @@ CSS = (Path(__file__).with_name("theme.css")).read_text(encoding="utf-8")
 
 
 FOLLOW_CURSOR = """
+<script>
 if (!window.cmCursor) {
   window.cmCursor = true;
   document.addEventListener("pointermove", (e) => {
@@ -23,6 +24,7 @@ if (!window.cmCursor) {
     root.setProperty("--hue", hue);
   }, {passive: true});
 }
+</script>
 """
 
 
