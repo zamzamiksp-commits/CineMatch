@@ -251,7 +251,7 @@ if page=="Dashboard":
     c1.metric("Users",f"{len(user_ids):,}")
     c2.metric("Movies",f"{len(item_ids):,}")
     c3.metric("Ratings",f"{len(train)+len(val)+len(test):,}")
-   c4.metric("Matrix sparsity", f"{np.isnan(matrix).mean()*100:.1f}%")
+    c4.metric("Matrix sparsity", f"{np.isnan(matrix).mean()*100:.1f}%")
     left,right=st.columns([1.1,1])
     with left:
         st.markdown("### Rating Distribution")
@@ -384,7 +384,7 @@ elif page=="Mood Picker":
         "Lagi romantis": ["Romance"],
         "Ingin petualangan": ["Adventure", "Sci-Fi", "Fantasy"],
         "Ingin berpikir": ["Mystery", "Crime", "Drama"],
-        "Santai dan hangat": ["Musical", "Animation", "Children's"],
+        "Santai dan hangat": ["Musical", "Animation", "Children's", "Children"],
     }
     MOOD_CSS = """
 <style>
