@@ -350,6 +350,36 @@ elif page=="Daftar Saya":
     else:
         st.info("Daftar masih kosong. Tambahkan film dari halaman Movie Recommendation.")
 
+elif page=="Mood Picker":
+    st.title("Mood Picker")
+    st.write("Lagi mood apa malam ini? Pilih satu, CineMatch carikan filmnya.")
+    MOODS = {
+        "😂 Ingin ketawa": ["Comedy"],
+        "😱 Ingin tegang": ["Thriller", "Horror"],
+        "💕 Lagi romantis": ["Romance"],
+        "🚀 Ingin petualangan": ["Adventure", "Sci-Fi", "Fantasy"],
+        "🔍 Ingin berpikir": ["Mystery", "Crime", "Drama"],
+        "🎶 Santai dan hangat": ["Musical", "Animation", "Children's"],
+    }
+    mood = st.radio("Mood", list(MOODS), horizontal=True, label_visibility="collapsed")
+    wanted = MOODS[mood]
+    pool = popularity[popularity.genres.fillna("").apply(
+        lambda g: any(x in g.split("|") for x in wanted))]
+
+    def to_card(r):
+        return {"title": r.title, "genres": r.genres, "note": f"Rata-rata {r.mean:.1f} / 5"}
+
+    if pool.empty:
+        st.info("Belum ada film untuk mood ini.")
+    else:
+        st.markdown("### Cocok untuk mood ini")
+        cards([to_card(r) for r in pool.head(12).itertuples()])
+        st.markdown("### Masih bingung?")
+        if st.button("Kejutkan aku", icon=":material/casino:", type="primary"):
+            pick = pool.head(50).sample(1)
+            st.balloons()
+            cards([to_card(r) for r in pick.itertuples()])
+
 elif page=="About":
     st.title("About CineMatch")
     st.write("CineMatch adalah sistem rekomendasi film berbasis collaborative filtering menggunakan MovieLens 100K.")
