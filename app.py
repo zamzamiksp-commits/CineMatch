@@ -352,7 +352,7 @@ elif page=="Daftar Saya":
 
 elif page=="Mood Picker":
     st.title("Mood Picker")
-    st.write("Lagi mood apa malam ini? Pilih satu, CineMatch carikan filmnya.")
+    st.write("Lagi mood apa hari ini? Pilih satu, CineMatch carikan filmnya.")
     MOODS = {
         "Ingin ketawa": ["Comedy"],
         "Ingin tegang": ["Thriller", "Horror"],
