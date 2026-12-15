@@ -3,7 +3,8 @@
 /* ===== Latar: cahaya mengikuti kursor + gerak pelan saat diam ===== */
 @property --mx{syntax:"<length>";inherits:true;initial-value:600px}
 @property --my{syntax:"<length>";inherits:true;initial-value:200px}
-:root{transition:--mx .35s ease-out,--my .35s ease-out}
+@property --hue{syntax:"<number>";inherits:true;initial-value:350}
+:root{transition:--mx .35s ease-out,--my .35s ease-out,--hue .35s ease-out}
 .stApp{color:#fff;isolation:isolate;background:radial-gradient(420px circle at var(--mx) var(--my),#e5091455,transparent 70%),#000}
 .stApp::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
   background:radial-gradient(circle at 20% 30%,#7a030c55,transparent 35%),radial-gradient(circle at 80% 70%,#3d0a4a55,transparent 35%);
