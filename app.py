@@ -141,12 +141,13 @@ def load_glass_sidebar():
         # Glassmorphism butuh latar berwarna supaya efek blur terlihat
         css += """
     .stApp {
-        background:
-            radial-gradient(circle at 12% 18%, rgba(229, 9, 20, 0.35), transparent 40%),
-            radial-gradient(circle at 88% 78%, rgba(99, 102, 241, 0.32), transparent 45%),
-            #0b0b12 !important;
-        background-attachment: fixed !important;
-    }
+  background:
+    radial-gradient(520px circle at var(--mx) var(--my), hsl(var(--hue) 90% 50% / 0.45), transparent 70%),
+    radial-gradient(circle at 12% 18%, hsl(var(--hue) 90% 45% / 0.25), transparent 40%),
+    radial-gradient(circle at 88% 78%, rgba(99, 102, 241, 0.32), transparent 45%),
+    #0b0b12 !important;
+  background-attachment: fixed !important;
+}
     [data-testid="stHeader"] { background: transparent !important; }
     """
     css += "</style>"
