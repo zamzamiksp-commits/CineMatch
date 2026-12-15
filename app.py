@@ -21,6 +21,141 @@ st.set_page_config(page_title="CineMatch | Movie Recommender", page_icon="🎬",
 
 load_theme()
 
+
+# ============================================================
+# FLOATING GLASSMORPHISM SIDEBAR
+# Dipanggil SETELAH load_theme() agar menimpa gaya sidebar lama.
+# Ubah GLASS_BACKGROUND = False jika tidak ingin background app diganti.
+# ============================================================
+GLASS_BACKGROUND = True
+
+def load_glass_sidebar():
+    css = """
+    <style>
+    /* ---------- Sidebar: wrapper transparan -> kesan melayang ---------- */
+    section[data-testid="stSidebar"] {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 14px 0 14px 14px;
+    }
+
+    /* ---------- Sidebar: panel kaca ---------- */
+    section[data-testid="stSidebar"] > div:first-child {
+        background: rgba(255, 255, 255, 0.07) !important;
+        backdrop-filter: blur(20px) saturate(170%);
+        -webkit-backdrop-filter: blur(20px) saturate(170%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 26px;
+        box-shadow:
+            0 10px 40px rgba(0, 0, 0, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        height: calc(100vh - 28px);
+        overflow-y: auto;
+    }
+    [data-testid="stSidebarHeader"] { background: transparent !important; }
+    [data-testid="stSidebarContent"] { background: transparent !important; }
+
+    /* Scrollbar tipis */
+    section[data-testid="stSidebar"] ::-webkit-scrollbar { width: 6px; }
+    section[data-testid="stSidebar"] ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 10px;
+    }
+
+    /* Teks */
+    section[data-testid="stSidebar"] h1 { color: #fff !important; font-weight: 700; }
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+        color: #f3f3f8 !important;
+    }
+    section[data-testid="stSidebar"] hr {
+        border-color: rgba(255, 255, 255, 0.15) !important;
+    }
+
+    /* ---------- Menu navigasi (radio) jadi pill kaca ---------- */
+    section[data-testid="stSidebar"] div[role="radiogroup"] {
+        gap: 6px;
+    }
+    section[data-testid="stSidebar"] label[data-baseweb="radio"] {
+        width: 100%;
+        padding: 10px 14px;
+        margin: 0;
+        border-radius: 14px;
+        border: 1px solid transparent;
+        background: transparent;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    /* sembunyikan bulatan radio */
+    section[data-testid="stSidebar"] label[data-baseweb="radio"] > div:first-child {
+        display: none;
+    }
+    section[data-testid="stSidebar"] label[data-baseweb="radio"]:hover {
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.18);
+        transform: translateX(3px);
+    }
+    /* item aktif */
+    section[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) {
+        background: linear-gradient(135deg, rgba(229, 9, 20, 0.55), rgba(229, 9, 20, 0.25));
+        border-color: rgba(255, 255, 255, 0.30);
+        box-shadow: 0 4px 18px rgba(229, 9, 20, 0.35);
+    }
+    section[data-testid="stSidebar"] label[data-baseweb="radio"]:has(input:checked) p {
+        font-weight: 600;
+    }
+
+    /* ---------- Widget lain di sidebar (kalau ditambah nanti) ---------- */
+    section[data-testid="stSidebar"] div[data-baseweb="select"] > div,
+    section[data-testid="stSidebar"] div[data-baseweb="input"] > div {
+        background: rgba(255, 255, 255, 0.10) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 14px !important;
+    }
+    section[data-testid="stSidebar"] .stButton > button {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 14px;
+        color: #fff;
+        transition: all 0.25s ease;
+    }
+    section[data-testid="stSidebar"] .stButton > button:hover {
+        background: rgba(229, 9, 20, 0.6);
+        transform: translateY(-2px);
+    }
+
+    /* Layar kecil: jarak lebih rapat */
+    @media (max-width: 768px) {
+        section[data-testid="stSidebar"] { padding: 8px 0 8px 8px; }
+        section[data-testid="stSidebar"] > div:first-child {
+            height: calc(100vh - 16px);
+            border-radius: 20px;
+        }
+    }
+    """
+    if GLASS_BACKGROUND:
+        # Glassmorphism butuh latar berwarna supaya efek blur terlihat
+        css += """
+    .stApp {
+        background:
+            radial-gradient(circle at 12% 18%, rgba(229, 9, 20, 0.35), transparent 40%),
+            radial-gradient(circle at 88% 78%, rgba(99, 102, 241, 0.32), transparent 45%),
+            #0b0b12 !important;
+        background-attachment: fixed !important;
+    }
+    [data-testid="stHeader"] { background: transparent !important; }
+    """
+    css += "</style>"
+    st.markdown(css, unsafe_allow_html=True)
+
+
+load_glass_sidebar()
+
+
 @st.cache_data
 def get_data():
     return load_data()
