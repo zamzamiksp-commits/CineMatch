@@ -251,7 +251,7 @@ if page=="Dashboard":
     c1.metric("Users",f"{len(user_ids):,}")
     c2.metric("Movies",f"{len(item_ids):,}")
     c3.metric("Ratings",f"{len(train)+len(val)+len(test):,}")
-    c4.metric("Matrix sparsity","93.7%")
+   c4.metric("Matrix sparsity", f"{np.isnan(matrix).mean()*100:.1f}%")
     left,right=st.columns([1.1,1])
     with left:
         st.markdown("### Rating Distribution")
