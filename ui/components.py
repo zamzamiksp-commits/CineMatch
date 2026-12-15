@@ -12,16 +12,18 @@ from ui.posters import api_key, poster_urls
 CSS = (Path(__file__).with_name("theme.css")).read_text(encoding="utf-8")
 
 
-FOLLOW_CURSOR = """<script>
+FOLLOW_CURSOR = """
 if (!window.cmCursor) {
   window.cmCursor = true;
   document.addEventListener("pointermove", (e) => {
     const root = document.documentElement.style;
     root.setProperty("--mx", e.clientX + "px");
     root.setProperty("--my", e.clientY + "px");
+    const hue = Math.round(e.clientX / window.innerWidth * 300 + e.clientY / window.innerHeight * 60);
+    root.setProperty("--hue", hue);
   }, {passive: true});
 }
-</script>"""
+"""
 
 
 def load_theme():
