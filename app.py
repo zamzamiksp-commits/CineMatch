@@ -182,7 +182,7 @@ popularity = weighted_popularity(train,movies)
 st.sidebar.markdown("# 🎬 CineMatch")
 st.sidebar.caption("Personalized Movie Recommendation")
 page = st.sidebar.radio("NAVIGATION",["Dashboard","Movie Recommendation",
-    "Model Comparison","Cold Start","Movie Explorer","Daftar Saya","About"])
+ "Model Comparison","Cold Start","Movie Explorer","Mood Picker","Daftar Saya","About"])
 st.sidebar.markdown("---")
 st.sidebar.caption("MovieLens 100K • Collaborative Filtering")
 
