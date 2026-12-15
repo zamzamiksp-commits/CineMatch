@@ -24,6 +24,36 @@ if (!window.cmCursor) {
     root.setProperty("--hue", hue);
   }, {passive: true});
 }
+if (!window.cmPage) {
+  window.cmPage = true;
+  const getMain = () => document.querySelector('[data-testid="stMainBlockContainer"]');
+  let settle, fallback, observer;
+  const enter = () => {
+    const m = getMain();
+    if (observer) observer.disconnect();
+    clearTimeout(settle); clearTimeout(fallback);
+    if (!m) return;
+    m.classList.remove("cm-leave");
+    m.classList.add("cm-enter");
+    setTimeout(() => m.classList.remove("cm-enter"), 600);
+  };
+  document.addEventListener("click", (e) => {
+    const item = e.target.closest('section[data-testid="stSidebar"] label[data-baseweb="radio"]');
+    const m = getMain();
+    if (!item || !m) return;
+    m.classList.remove("cm-enter");
+    m.classList.add("cm-leave");
+    if (observer) observer.disconnect();
+    observer = new MutationObserver(() => {
+      clearTimeout(settle);
+      settle = setTimeout(enter, 150);
+    });
+    observer.observe(m, {childList: true, subtree: true});
+    settle = setTimeout(enter, 450);
+    clearTimeout(fallback);
+    fallback = setTimeout(enter, 3000);
+  }, true);
+}
 </script>
 """
 
