@@ -55,3 +55,10 @@ div[data-testid="stMetric"]{background:var(--surface);border-radius:6px;padding:
 @media (prefers-reduced-motion:reduce){:root,.cm-card,.stButton button,.cm-skel,.stApp::before{transition:none;animation:none}}
 /* teks tetap terbaca walau perangkat pengunjung memakai mode terang */
 .stApp p,.stApp label,section[data-testid="stSidebar"] h1,div[data-testid="stMetricValue"]{color:#fff}
+
+/* ===== Transisi halaman saat menu sidebar diklik ===== */
+[data-testid="stMainBlockContainer"]{transition:opacity .2s ease,transform .2s ease}
+[data-testid="stMainBlockContainer"].cm-leave{opacity:0;transform:translateY(10px)}
+[data-testid="stMainBlockContainer"].cm-enter{animation:cm-page-in .5s cubic-bezier(.22,1,.36,1)}
+@keyframes cm-page-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){[data-testid="stMainBlockContainer"]{transition:none}[data-testid="stMainBlockContainer"].cm-enter{animation:none}}
